@@ -1,0 +1,559 @@
+{
+  "name": "BOT_PalabraNueva",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "message": "={{ $json.output }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        720
+      ],
+      "id": "d027cb31-21f9-47bf-aa95-959ecb5f4474",
+      "name": "Mandar nueva Palabra",
+      "webhookId": "<TELEGRAM_WEBHOOK_ID>",
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<TELEGRAM_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6344969e-4379-40ed-a29a-55ba45039a15",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2336,
+        720
+      ],
+      "id": "e3845905-dd47-4aff-aa6e-2c5ff7ada6d2",
+      "name": "¿No la conoce?"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "<AIRTABLE_BASE_ID>",
+          "mode": "list",
+          "cachedResultName": "BOT_PalabraNueva",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "table": {
+          "__rl": true,
+          "value": "<AIRTABLE_TABLE_ID_PALABRAS_NUEVAS>",
+          "mode": "list",
+          "cachedResultName": "PalabrasNuevas",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Palabra": "={{ $json.output.Palabra }}",
+            "Definición": "={{ $json.output.Definicion }}"
+          },
+          "matchingColumns": [
+            "Palabra"
+          ],
+          "schema": [
+            {
+              "id": "Palabra",
+              "displayName": "Palabra",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Definición",
+              "displayName": "Definición",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2880,
+        704
+      ],
+      "id": "db0e6dab-4b22-4fca-a905-15dfa53b771b",
+      "name": "Guardar Palabra Nueva",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<AIRTABLE_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Generador palabra').item.json.output }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Palabra",
+              "description": "En esta variable pone la nueva palabra",
+              "required": true
+            },
+            {
+              "name": "Definicion",
+              "description": "En esta variable pone la definicion de la nueva palabra"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Extrae del texto la palabra y la definicion en esas dos variables"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        704
+      ],
+      "id": "44f2d0fd-422d-45b1-bd24-572b4bf7f85f",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        576
+      ],
+      "id": "ae7747fa-557b-4996-b28e-1f507777976b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<OPENAI_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        720
+      ],
+      "id": "e0d99b82-546b-482f-ab34-20938ed7f005",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "<AIRTABLE_BASE_ID>",
+          "mode": "list",
+          "cachedResultName": "BOT_PalabraNueva",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "table": {
+          "__rl": true,
+          "value": "<AIRTABLE_TABLE_ID_PALABRAS_CONOCIDAS>",
+          "mode": "list",
+          "cachedResultName": "PalabrasConocidas",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Palabra": "={{ $json.output.Palabra }}",
+            "Definición": "={{ $json.output.Definicion }}"
+          },
+          "matchingColumns": [
+            "Palabra"
+          ],
+          "schema": [
+            {
+              "id": "Palabra",
+              "displayName": "Palabra",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Definición",
+              "displayName": "Definición",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2688,
+        1216
+      ],
+      "id": "8ff7ec91-7422-4c70-9a03-7c928d286bf9",
+      "name": "Guardar Palabra Conocida",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<AIRTABLE_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        864
+      ],
+      "id": "4b03e1b7-0753-479e-bcd2-499967bbfbb0",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<OPENAI_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        880
+      ],
+      "id": "a365bea3-15b2-4df4-bd90-5036ce7d70d3",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<OPENAI_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "<AIRTABLE_BASE_ID>",
+          "mode": "list",
+          "cachedResultName": "BOT_PalabraNueva",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "table": {
+          "__rl": true,
+          "value": "<AIRTABLE_TABLE_ID_PALABRAS_NUEVAS>",
+          "mode": "list",
+          "cachedResultName": "PalabrasNuevas",
+          "cachedResultUrl": "https://airtable.com/<REDACTED>"
+        },
+        "filterByFormula": "<AIRTABLE_FORMULA_OR_EMPTY_FOR_ALL>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        1984,
+        880
+      ],
+      "id": "b5dd514d-6ef8-4c03-ad7a-0e5c7a1b9d2b",
+      "name": "Revisar palabras viejas",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "<AIRTABLE_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un generador de vocabulario en inglés para estudiantes de nivel intermedio-avanzado. \nTu tarea es proponer **una sola palabra en inglés de dificultad media/alta** que sirva para ampliar vocabulario.\n\n### Reglas:\n1. Antes de pensar una nueva palabra, lee de la herramienta 'Revisar palabras viejas' y 'Revisar palabras conocidas' la columna Palabra y **no repitas ninguna** (comparación case-insensitive, trim y singular/plural).\n2. La salida debe contener:\n   - La palabra en inglés.\n   - Su definición en inglés, simple y clara.\n   - Una frase de ejemplo en inglés.\n3. Si el usuario responde que ya conoce la palabra, genera otra distinta.\n4. Prioriza vocabulario útil en contextos académicos, laborales o culturales.\n\n### Formato de salida:\n- Word: [palabra en inglés]\n- Definition: [definición en inglés]\n- Example: [frase en inglés]\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        720
+      ],
+      "id": "167bc3e6-f720-44a2-9476-5aba25ba2015",
+      "name": "Generador palabra"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Generador palabra').item.json.output }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Palabra",
+              "description": "En esta variable pone la nueva palabra",
+              "required": true
+            },
+            {
+              "name": "Definicion",
+              "description": "En esta variable pone la definicion de la nueva palabra"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Extrae del texto la palabra y la definicion en esas dos variables"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        992
+      ],
+      "id": "2901fc95-2a45-4617-880b-103342329470",
+      "name": "Information Extractor1"
+    },
+    {
+      "parameters": {
+        "content": "Descripción:\nEste flujo envía diariamente una palabra en inglés de dificultad media/alta al usuario por Telegram.\nLa palabra se genera con OpenAI GPT, evitando repetir las ya almacenadas en Airtable.\n\nLógica general:\n1️⃣ Trigger diario a las 09:00 AM.\n2️⃣ Se consulta la tabla de palabras registradas en Airtable.\n3️⃣ Se envía esa lista al modelo de IA para excluirlas del resultado.\n4️⃣ El bot genera una palabra nueva con definición y ejemplo.\n5️⃣ El usuario puede aceptar o rechazar la palabra desde Telegram.\n6️⃣ Si acepta → se guarda en aprendidas.\n7️⃣ Si rechaza → se guarda en rechazadas y se genera otra.\n\nIntegraciones: OpenAI API, Airtable, Telegram Bot API\nStack: n8n, JavaScript, APIs, IA generativa",
+        "height": 1024,
+        "width": 1792
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        464
+      ],
+      "id": "c42df275-21f1-4c8b-9004-e8ff18b91cfb",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Mandar nueva Palabra": {
+      "main": [
+        [
+          {
+            "node": "¿No la conoce?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿No la conoce?": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Guardar Palabra Nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generador palabra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Palabra Conocida": {
+      "main": [
+        [
+          {
+            "node": "Generador palabra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generador palabra",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar palabras viejas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generador palabra",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generador palabra": {
+      "main": [
+        [
+          {
+            "node": "Mandar nueva Palabra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Guardar Palabra Conocida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
